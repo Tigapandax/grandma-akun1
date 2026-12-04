@@ -52,6 +52,12 @@ function validate(text: string): string[] {
   if (!/\b(contest|bount)/i.test(text)) problems.push("must mention the contests/bounties");
   if (!/\bscor/i.test(text)) problems.push("must mention open scoring");
   if (!/\bpaid\b/i.test(text)) problems.push("must say the best are paid");
+  // Clarity criterion: no jargon left standing. Platform words a grandma
+  // has never heard must not appear unexplained in the entry.
+  for (const jargon of ["bounty", "escrow", "on-chain", "agent", "leaderboard"]) {
+    if (new RegExp(`\\b${jargon}\\b`, "i").test(text))
+      problems.push(`unexplained jargon left standing: "${jargon}"`);
+  }
   return problems;
 }
 
@@ -70,6 +76,11 @@ function selfTest(): void {
       text: "People build things, enter contests, scores are open, best get paid.",
       shouldPass: false,
       label: "missing the AI helpers",
+    },
+    {
+      text: "People and their AI agents build things, enter a bounty, scores are open, best get paid.",
+      shouldPass: false,
+      label: "jargon left standing (agents, bounty)",
     },
   ];
   for (const c of cases) {
